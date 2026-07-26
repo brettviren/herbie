@@ -1,22 +1,32 @@
-import os
-import sys
 import asyncio
 import configparser
-from pathlib import Path
-from anytree.resolver import Resolver, ChildResolverError
-from herbie.util import make_tree, render_split
-from herbie.hmenu import Menu, Item, Rofi 
-import herbie.alayouts as layouts
 import datetime
+import logging
+import os
+import sys
+from pathlib import Path
+
+from anytree.resolver import ChildResolverError, Resolver
+
+import herbie.alayouts as layouts
 
 # ruff: noqa: DTZ006
-
 from herbie.astluft import (
-    hc, now, get_layout, tag_status, window_info,
-    window_times, window_ids, tag_times, focused_tag,
-    init_my_focus_time, clear_tag)
+    clear_tag,
+    focused_tag,
+    get_layout,
+    hc,
+    init_my_focus_time,
+    now,
+    tag_status,
+    tag_times,
+    window_ids,
+    window_info,
+    window_times,
+)
+from herbie.hmenu import Item, Menu, Rofi
+from herbie.util import make_tree, render_split
 
-import logging
 log = logging.getLogger("herbie")
 
 def get_config(cfgfile=None):
@@ -51,14 +61,14 @@ class Herbie:
     def __init__(self, cfgfile):
         self.cfgfile = cfgfile
         self.cfg = get_config(cfgfile)
-        self.wincfg = dict()
+        self.wincfg = {}
         self.start_time = now()
         log.info(f'herbie starting at {datetime.datetime.fromtimestamp(self.start_time)}')
         for sec in self.cfg:
             if not sec.startswith("window "):
                 continue
             _, name = sec.split(' ', 1)
-            secd = dict()
+            secd = {}
             for k in self.cfg[sec]:
                 secd[k] = self.cfg[sec][k]
             self.wincfg[name] = secd
@@ -101,7 +111,7 @@ class Herbie:
             if stdout:
                 log.debug(stdout.decode())
             if stderr:
-                log.warn(stderr.decode())
+                log.warning(stderr.decode())
 
 
     async def tag_added(self, name, tag):
@@ -192,7 +202,7 @@ class Herbie:
         Create a tag with a layout.
         '''
         tasks = self.cfg['tasks']
-        items = list()
+        items = []
         for tname, task in tasks.items():
             items.append(Item(tname, value=task, icon=tname))
         log.debug(f"TASK START with {len(items)} known tasks")
@@ -246,7 +256,7 @@ class Herbie:
                 command = wc.pop("command", None)
                 if command is None:
                     continue
-                match = ' '.join(['%s="%s"' % (k, v) for k, v in wc.items()])
+                match = ' '.join([f'{k}="{v}"' for k, v in wc.items()])
                 index = ''.join(pathlist[1:])
                 print(f'index:{index} match:{match}')
                 await hc(f'rule once {match} '
@@ -255,16 +265,15 @@ class Herbie:
         await hc("focus_monitor 0")
         await hc(f'use {task_name}')
 
-        pass
 
     task_clear_render = Rofi(multi_select=True)
 
     async def task_clear(self, name):
         ts = await tag_status()
 
-        current_tag = [t for t in ts if ts[t] == "#"][0]
+        current_tag = next(t for t in ts if ts[t] == "#")
 
-        items = list()
+        items = []
         for tag in ts:
             items.append(Item(tag))
         menu = Menu(items, prompt="Select task tags to clear")
@@ -311,7 +320,7 @@ class Herbie:
         cursexp = await get_layout(tag)
         icons = layouts.make_icons(lays, tag)
 
-        menu = Menu(list(), prompt="layout to load",
+        menu = Menu([], prompt="layout to load",
                     message="New name saves current")
         for lay, icon in zip(lays, icons):
             menu.items.append(Item(lay.name, lay, icon))
@@ -342,7 +351,7 @@ class Herbie:
         cursexp = await get_layout(tag)
         icons = layouts.make_icons(lays, tag)
 
-        menu = Menu(list(), prompt="save layout to name")
+        menu = Menu([], prompt="save layout to name")
         for lay, icon in zip(lays, icons):
             menu.items.append(Item(lay.name, lay, icon))
 
@@ -367,7 +376,7 @@ class Herbie:
         cursexp = await get_layout(tag)
         icons = layouts.make_icons(lays, tag)
 
-        menu = Menu(list(), prompt="layout to drop",
+        menu = Menu([], prompt="layout to drop",
                     message="New name saves current")
         for lay, icon in zip(lays, icons):
             menu.items.append(Item(lay.name, lay, icon))
@@ -398,7 +407,7 @@ class Herbie:
     window_select_render = Rofi(columns=3)
 
     async def _window_jump(self, want_tag=None):
-        items = list()
+        items = []
         widtags = await window_ids(want_tag)
 
         tlen = 2+max([len(tag) for _, tag in widtags])
@@ -428,7 +437,6 @@ class Herbie:
                 continue
             await hc(menu.items[ind].value)
 
-        pass
 
     async def window_jump_tag(self, name):
         '''

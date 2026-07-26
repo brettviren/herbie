@@ -1,5 +1,6 @@
 import os
 
+
 def header(pixelw, pixelh, userw=None, userh=None):
     'Return SVG header content'
     userw = userw or pixelw

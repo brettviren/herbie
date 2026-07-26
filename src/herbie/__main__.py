@@ -2,10 +2,13 @@
 '''
 A companion to herbstluftwm.
 '''
-import click
 import asyncio
-from herbie.aherbie import Herbie
 import logging
+
+import click
+
+from herbie.aherbie import Herbie
+
 log = logging.getLogger("herbie")
 
 

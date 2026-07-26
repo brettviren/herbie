@@ -9,11 +9,11 @@ herbie stores layout data on a per tag basis in files under
 '''
 
 import os
-import sys
-from herbie.util import make_tree
-from herbie.svg import make_icon
 from collections import namedtuple
 from pathlib import Path
+
+from herbie.svg import make_icon
+from herbie.util import make_tree
 
 # in herbie we use this object representation for all info about a
 # "layout"
@@ -80,7 +80,7 @@ def write_store(layouts, tag):
 
 
 def make_icons(oldlays, tag):
-    ret = list()
+    ret = []
     for lay in oldlays:
         tree = make_tree(lay.sexp)
         iname = f'herbie{tag}{lay.name}'

@@ -1,6 +1,6 @@
 #!/usr/bin/env pytest
-import pytest
 from herbie.events import *
+
 
 def test_parse():
     e = parse('focus_changed	0x140000b	herbstclient -i ~/d/herbie')

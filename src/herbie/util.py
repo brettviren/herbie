@@ -1,7 +1,7 @@
-import time
+from importlib import import_module
+
 import sexpdata
 from anytree import Node
-from importlib import import_module
 
 
 def available(thing="task"):
@@ -9,7 +9,7 @@ def available(thing="task"):
     Return list of things available from a thing.
     '''
     mod = import_module(f'herbie.{thing}s')
-    lines = list()
+    lines = []
     for one in dir(mod):
         if one.startswith(thing + "_"):
             lines.append(one.split('_',1)[1])
@@ -38,7 +38,7 @@ def tree_from_sexp(sexp, parent=None):
     node.what = top
     setattr(node, node.what, True)
 
-    node.attrs = list()
+    node.attrs = []
 
     for term in sexp:
         if isinstance(term, list):
@@ -72,13 +72,13 @@ def tree_from_sexp(sexp, parent=None):
             continue
 
         if key.startswith("0x"):
-            wids = getattr(node, "wids", list())
+            wids = getattr(node, "wids", [])
             wids.append(val)
             node.wids = wids
             continue
 
         if key == "window":
-            windows = getattr(node, "windows", list())
+            windows = getattr(node, "windows", [])
             windows.append(value)
             node.windows = windows
             continue
@@ -114,7 +114,7 @@ def render_split(node):
     '''
     Render tree back to the sexp suitable for 'hc load'
     '''
-    csplits = list()
+    csplits = []
     for child in node.children:
         csplit = render_split(child)
         if csplit:

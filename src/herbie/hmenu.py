@@ -6,11 +6,11 @@ An async interface to a dmenu type of list item selection uesr interface.
 '''
 
 import asyncio
+import logging
 from asyncio.subprocess import PIPE
 from dataclasses import dataclass
 from typing import Any
 
-import logging
 log = logging.getLogger("herbie")
 
 @dataclass
@@ -114,7 +114,7 @@ class Rofi:
         Return list of selected text items.        
         '''
 
-        lines = list()
+        lines = []
         have_icons = False
         for item in menu.items:
             if item.icon:
@@ -144,12 +144,12 @@ class Rofi:
             raise RuntimeError(err.strip())
         out = out.decode().strip()
         if not out:
-            return list()
+            return []
         return out.split("\n")
 
 
 async def example():
-    lname = f'<span color="red">foo🧼</span>'
+    lname = '<span color="red">foo🧼</span>'
 
     menu = Menu([
         Item(f'{lname} {icon}', icon=icon, value=icon)

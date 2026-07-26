@@ -16,7 +16,7 @@ class WM:
     def __init__(self, herbclient='herbstclient', delim = '.'):
         self.env = None         # allow override
         self._hc = herbclient
-        self._chain = list()
+        self._chain = []
         self._delim = delim
 
     def _parse_command(self, cmd):
@@ -40,10 +40,9 @@ class WM:
         #print(args)
         proc = subprocess.run(
             [self._hc, '-n'] + args,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
             env=self.env,
-            universal_newlines=True,
+            text=True,
             bufsize=-1,
             # Kill hc when it hangs due to crashed server:
             timeout=2
@@ -135,7 +134,7 @@ class WM:
         text = self("tag_status")
         parts = text.strip().split('\t')
 
-        tis = list()
+        tis = []
         for index,part in enumerate(parts):
             status = part[0]
             name = part[1:]
@@ -166,7 +165,7 @@ class WM:
         '''
         lines = self(f'attr clients.{wid}').split('\n')
         lines = lines[lines.index(' V V V')+1:]
-        ret = dict()
+        ret = {}
         for line in lines:
             line = line.strip()
             if not line:

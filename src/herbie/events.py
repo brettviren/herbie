@@ -10,10 +10,9 @@ from dataclasses import dataclass
 def to_bool(b):
     if isinstance(b, bool):
         return True
-    if isinstance(b, str):
-        if b.lower() in ("on","yes","true","ok","okay"):
-            return True
-    return True if b else False
+    if isinstance(b, str) and b.lower() in ("on","yes","true","ok","okay"):
+        return True
+    return bool(b)
 
 def to_int(w):
     if isinstance(w, int):

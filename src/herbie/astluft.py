@@ -5,10 +5,11 @@ An async interface to herbsluftwm via the client.
 # ruff: noqa: DTZ005
 
 import asyncio
+import logging
 from datetime import datetime
+
 from herbie.util import make_tree
 
-import logging
 log = logging.getLogger("herbie")
 
 
@@ -67,7 +68,7 @@ async def tags_arg(tags=None):
 async def tag_status():
     text = await hc("tag_status")
     parts = text.strip().split('\t')
-    tis = dict()
+    tis = {}
     for part in parts:
         status = part[0]
         name = part[1:]
@@ -83,7 +84,7 @@ async def window_info(wid):
     lines = lines.split('\n')
     lines = lines[lines.index(' V V V')+1:]
 
-    ret = dict()
+    ret = {}
     for line in lines:
         line = line.strip()
         if not line:
@@ -132,7 +133,7 @@ async def window_times(want_tag=None):
          'substitute', 'WINID', 'W',
          'echo', 'WINID', 'TAG', 'FOCUS']
     got = await hc(*cmd)
-    by_id = dict()
+    by_id = {}
     for one in got.split("\n"):
         one = one.strip()
         if not one:
@@ -157,7 +158,7 @@ async def window_ids(want_tag=None):
          'substitute', 'WINID', 'W',
          'echo', 'WINID', 'TAG']
     got = await hc(*cmd)
-    ret = list()
+    ret = []
     for one in got.split("\n"):
         one = one.strip()
         if not one:
@@ -186,7 +187,7 @@ async def tag_times():
          "substitute", "FOCUS", "F",
          "echo", "NAME", "FOCUS"]
     got = await hc(*cmd)
-    ret = list()
+    ret = []
     for one in got.split("\n"):
         one = one.strip()
         if not one:
@@ -213,7 +214,7 @@ async def all_tags():
 
 
 async def init_my_focus_time():
-    tagdots = await hc(*"complete 1 attr tags.by-name.".split())
+    tagdots = await hc(*["complete", "1", "attr", "tags.by-name."])
 
     for tagdot in tagdots.split('\n'):
         parts = [t.strip() for t in tagdot.split('.') if t.strip()]
@@ -227,7 +228,7 @@ async def init_my_focus_time():
                'new_attr', 'string', attr, time]
         await hc(*cmd)
 
-    clis = await hc(*'complete 1 attr clients.'.split())
+    clis = await hc(*['complete', '1', 'attr', 'clients.'])
     for cli in clis.split('\n'):
         parts = cli.strip().split('.')
         if len(parts) < 2:
