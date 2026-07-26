@@ -6,6 +6,7 @@ An async interface to herbsluftwm via the client.
 
 import asyncio
 import logging
+from collections import defaultdict
 from datetime import datetime
 
 from herbie.util import make_tree

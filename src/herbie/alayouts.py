@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 '''
 herbie support for layouts
 

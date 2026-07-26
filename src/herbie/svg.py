@@ -83,5 +83,6 @@ def make_icon(name, tree, width = 100, height = 100, fill='#66FF66'):
     base = os.environ['HOME']
     filename = os.path.join(base, '.icons', name + '.svg')
 
-    open(filename, 'wb').write(text.encode())
+    with open(filename, 'wb') as f:
+        f.write(text.encode())
     return filename

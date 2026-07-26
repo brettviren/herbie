@@ -382,17 +382,17 @@ class Herbie:
             menu.items.append(Item(lay.name, lay, icon))
 
         drop_cur = False
-        for name in await self.layout_drop_render(menu):
-            ind = menu.index(name)
+        for mname in await self.layout_drop_render(menu):
+            ind = menu.index(mname)
             if ind is None:     # new
-                lay = layouts.Layout(name, cursexp)
+                lay = layouts.Layout(mname, cursexp)
                 layouts.add_store(lay, tag)
                 continue
             dead = lays[ind]
             lays[ind] = None
             if dead.sexp == cursexp:
                 drop_cur = True
-            log.debug(f'LAYOUT DROP {name=} {ind=} {dead=} {drop_cur=}')
+            log.debug(f'LAYOUT DROP {mname=} {ind=} {dead=} {drop_cur=}')
             layouts.del_store(dead, tag)
 
         # drop the current layout, so pick first one and apply it.

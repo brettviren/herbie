@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 '''Herbie menu
 
 An async interface to a dmenu type of list item selection uesr interface.
