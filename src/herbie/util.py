@@ -4,83 +4,6 @@ from anytree import Node
 from importlib import import_module
 
 
-def select_window(wm, ui, tags = None, ignore_focus=True,
-                  pattern = '[{tag}]\t{instance}\t{title}\x00icon\x1f{instance}'):
-    '''Use UI to select a window.
-
-    Candidates offered depend on tags and ignore_focus.
-
-    tags of None means current focused, "all" means all tags, "other"
-    means all but current or tags may be a list of tag names.
-
-    The pattern is used to form the line used in the UI.choose().
-
-    '''
-    ui.retform = 'i'            # index
-
-    if tags is None:
-        tags = [wm.focused_tag]
-    elif isinstance(tags, str):
-        if tags == "all":
-            tags = wm.current_tags()
-        if tags == "other":
-            tags = wm.current_tags()
-            tags.remove(wm.focused_tag)
-    # else it is assumed to be a list
-
-    wid_focus = None
-    if ignore_focus:
-        wid_focus = wm("attr clients.focus.winid")
-
-    winfos = dict()
-    for tag in tags:
-        for one in wm.winfos(tag):
-            winfos[one['winid']] = one
-
-    bytime = list(sorted(winfos.values(),
-                    key=lambda o: o['my_focus_time']))
-
-    bytime.reverse()
-
-    now = time.time()
-    lines = list()
-    lines_invis = list()
-    focus_line = None
-    focus_choice = None
-    choice = list()
-    choice_invis = list()
-    for winfo in bytime:
-        dt = now - winfo['my_focus_time']
-        line = pattern.format(dt=int(dt), **winfo)
-        if winfo['winid'] == wid_focus:
-            focus_line = line
-            focus_choice = winfo
-            continue
-        if winfo['visible']:
-            lines.append(line)
-            choice.append(winfo)
-        else:
-            lines_invis.append(line)
-            choice_invis.append(winfo)
-
-    lines += lines_invis
-    choice += choice_invis
-    if focus_line:
-        lines.append(focus_line)
-        choice.append(focus_choice)
-    ui.lines = len(lines)
-    got = ui.choose(lines, 'Select window: ')
-    if got is None:
-        return
-    try:
-        got = int(got)
-    except ValueError:
-        return
-
-    return choice[int(got)]['winid']
-    
-
-
 def available(thing="task"):
     '''
     Return list of things available from a thing.
@@ -204,34 +127,4 @@ def render_split(node):
     return f'({node.what} {attrs}{children})'
 
 
-
-def closescreen(wm, tag, goto=None):
-    '''
-    Close all windows in tag and then merge the tag away.
-
-    If goto given, make it the current tag.
-    '''
-    ti = wm.taginfo(tag)
-    mergeto = None
-    for other in wm.taginfos:
-        if other.name == tag:
-            continue
-        mergeto = other.name
-        break
-
-    text = wm(f'dump {tag}')
-    #print ('dump:',text)
-    have = make_tree(text)
-    for node in [have] + list(have.descendants):
-        wids = getattr(node, "wids", ())
-        for wid in wids:
-            wm.add(f'close {wid}')
-    if not goto:
-        goto = mergeto
-    wm.add("focus_monitor 0")
-    wm.add(f'use {goto}')
-    if mergeto:
-        wm.add(f'merge_tag {tag} {mergeto}')
-    #print(wm._chain)
-    wm.run()
 

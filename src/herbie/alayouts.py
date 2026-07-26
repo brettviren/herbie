@@ -75,7 +75,7 @@ def write_store(layouts, tag):
     '''
     Save layouts to tag.
     '''
-    for oen in layouts:
+    for one in layouts:
         add_store(one, tag)
 
 
@@ -84,7 +84,7 @@ def make_icons(oldlays, tag):
     for lay in oldlays:
         tree = make_tree(lay.sexp)
         iname = f'herbie{tag}{lay.name}'
-        fname = make_icon(iname, tree)
+        make_icon(iname, tree)
         ret.append(iname)
     return ret
 

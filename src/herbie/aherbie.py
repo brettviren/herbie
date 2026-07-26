@@ -9,6 +9,8 @@ from herbie.hmenu import Menu, Item, Rofi
 import herbie.alayouts as layouts
 import datetime
 
+# ruff: noqa: DTZ006
+
 from herbie.astluft import (
     hc, now, get_layout, tag_status, window_info,
     window_times, window_ids, tag_times, focused_tag,

@@ -1,6 +1,9 @@
 '''
 An async interface to herbsluftwm via the client.
 '''
+
+# ruff: noqa: DTZ005
+
 import asyncio
 from datetime import datetime
 from herbie.util import make_tree
@@ -57,7 +60,7 @@ async def tags_arg(tags=None):
         tags = await all_tags()
     elif tags == "other":
         tags = await all_tags()
-        tag.remove( await focused_tag() )
+        tags.remove( await focused_tag() )
     return tags
 
 
