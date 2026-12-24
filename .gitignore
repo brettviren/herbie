@@ -15,3 +15,4 @@ docs/css
 docs/darksun
 docs/theme-*
 uv.lock
+.python-version
