@@ -51,6 +51,8 @@ herbie completions -s zsh -o ~/.zfunc/_herbie
 For zsh, add =~/.zfunc= to =fpath= before =compinit= in =~/.zshrc=.  An existing
 file is only overwritten with =-f/--force=.
 
+Besides commands and options, this completes log levels and file names.
+
 * Hooks
 
 Once started, *herbie* is long-running process that *reacts* to information from *herbstluftwm* "hooks".  *herbie* can react to standard hooks and custom hooks.  For example,

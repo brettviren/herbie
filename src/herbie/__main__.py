@@ -26,6 +26,16 @@ def set_logging(log_level="DEBUG", log_file=None):
     log.addHandler(hand)
 
 
+def complete_log_level(ctx, param, incomplete):
+    '''
+    The names of log levels, in the case being typed.
+    '''
+    names = ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+    if incomplete.islower():
+        names = [name.lower() for name in names]
+    return [name for name in names if name.startswith(incomplete)]
+
+
 @click.group()
 @click.option("-h", "--hc", default="herbstclient",
               help="Set the herbstclient executable name")
@@ -33,8 +43,10 @@ def set_logging(log_level="DEBUG", log_file=None):
               type=click.Path(),
               help="Set configuration file")
 @click.option("-l", "--log-file", default=None,  # fixme, use XDG
+              type=click.Path(),
               help="Set log file, default is terminal")
 @click.option("-L", "--log-level", default="INFO",
+              shell_complete=complete_log_level,
               help="Set log level")
 @click.pass_context
 def cli(ctx, hc, log_file, log_level, config):

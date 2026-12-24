@@ -53,3 +53,12 @@ def complete(*words):
 
 def test_completion_works():
     assert complete("comp") == ["plain,completions"]
+
+
+def test_complete_options():
+    assert complete("-L", "") == [f"plain,{n}" for n in ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")]
+    assert complete("-L", "W") == ["plain,WARNING"]
+    assert complete("--log-level", "de") == ["plain,debug"]
+    assert complete("-L", "x") == [""]  # an empty line
+    assert complete("-l", "he") == ["file,he"]
+    assert complete("-c", "he") == ["file,he"]
