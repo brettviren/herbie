@@ -39,6 +39,18 @@ $ herbie hooks
 Run with no arguments to get help on log and config files and if herbie needs
 help to find =herbstclient=.
 
+* Shell completion
+
+#+begin_example
+herbie completions                  # print code for the current shell
+herbie completions -s fish          # ... for a given shell (bash, zsh, fish, powershell)
+herbie completions -i               # install it where the shell finds it (bash, fish)
+herbie completions -s zsh -o ~/.zfunc/_herbie
+#+end_example
+
+For zsh, add =~/.zfunc= to =fpath= before =compinit= in =~/.zshrc=.  An existing
+file is only overwritten with =-f/--force=.
+
 * Hooks
 
 Once started, *herbie* is long-running process that *reacts* to information from *herbstluftwm* "hooks".  *herbie* can react to standard hooks and custom hooks.  For example,

@@ -8,6 +8,7 @@ import logging
 import click
 
 from herbie.aherbie import Herbie
+from herbie.completions import add_completions
 
 log = logging.getLogger("herbie")
 
@@ -37,10 +38,15 @@ def set_logging(log_level="DEBUG", log_file=None):
               help="Set log level")
 @click.pass_context
 def cli(ctx, hc, log_file, log_level, config):
+    if ctx.invoked_subcommand == "completions":
+        return  # needs neither config, log file nor window manager
     import herbie.astluft
     herbie.astluft.herbstclient = hc
     set_logging(log_level.upper(), log_file)
     ctx.obj = Herbie(config)
+
+
+add_completions(cli, "herbie")
 
 
 @cli.command("version")
