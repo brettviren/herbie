@@ -16,3 +16,4 @@ docs/darksun
 docs/theme-*
 uv.lock
 .python-version
+.kata.local.toml
