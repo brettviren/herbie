@@ -4,6 +4,7 @@ A companion to herbstluftwm.
 '''
 import asyncio
 import logging
+from pathlib import Path
 
 import click
 
@@ -40,7 +41,7 @@ def complete_log_level(ctx, param, incomplete):
 @click.option("-h", "--hc", default="herbstclient",
               help="Set the herbstclient executable name")
 @click.option("-c", "--config",
-              type=click.Path(),
+              type=click.Path(path_type=Path),
               help="Set configuration file")
 @click.option("-l", "--log-file", default=None,  # fixme, use XDG
               type=click.Path(),
