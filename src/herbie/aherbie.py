@@ -14,6 +14,7 @@ import herbie.alayouts as layouts
 from herbie.astluft import (
     clear_tag,
     focused_tag,
+    focused_wid,
     get_layout,
     hc,
     init_my_focus_time,
@@ -72,6 +73,8 @@ class Herbie:
             for k in self.cfg[sec]:
                 secd[k] = self.cfg[sec][k]
             self.wincfg[name] = secd
+        self.refocus_on_close = self.cfg.getboolean(
+            "focus", "refocus_on_close", fallback=True)
 
     async def run(self):
         await init_my_focus_time()
@@ -80,6 +83,8 @@ class Herbie:
         idle = await asyncio.create_subprocess_exec(
             'herbstclient', '--idle',
             stdout=asyncio.subprocess.PIPE)
+
+        self._last_wid = await focused_wid() or None
 
         log.debug('looping on hooks')
         while True:
@@ -123,16 +128,41 @@ class Herbie:
         time = now()
         await hc(*f'set_attr tags.by-name.{tag}.my_focus_time {time}'.split())
 
+    # The window most recently reported as focused, None if focus since left it.
+    _last_wid = None
+
     async def focus_changed(self, name, wid, title=None):
         if wid == '0x0':
             log.debug(f'focus_changed got wid-0x0: {name} {title}')
+            last, self._last_wid = self._last_wid, None
+            if self.refocus_on_close and last:
+                # The WM gives this same hook when focus merely moves to an
+                # empty frame or tag.  Only a closed window ceases to exist.
+                if not await hc(f'get_attr clients.{last}.winid'):
+                    log.debug(f'focused window {last} was closed')
+                    await self.refocus()
             return
+        self._last_wid = wid
         time = now()
         log.debug(f'focus_changed set {wid=} ({name} {title}) to {time}')
         attr = f'clients.{wid}.my_focus_time'
         cmd = f'or , set_attr {attr} {time} , new_attr string {attr} {time}'
         # log.debug(f'focus_changed: {cmd}')
         await hc(*cmd.split())
+
+    async def refocus(self):
+        '''
+        Focus the most recently focused window that remains on the current tag.
+        '''
+        history = await window_times(await focused_tag())
+        for wid, _, _ in reversed(history):
+            minimized = await hc(f'get_attr clients.{wid}.minimized')
+            if minimized.strip() != 'false':
+                continue        # hidden, or closed in the meantime
+            log.debug(f'refocus to {wid}')
+            # Do not steal focus if some window has gained it in the meantime.
+            await hc(f'or , silent get_attr clients.focus.winid , jumpto {wid}')
+            return
 
     # The time last_window was last called.
     _last_window_time = None

@@ -127,6 +127,17 @@ Layouts from ~herbstclient dump~ include a window ID number and these may appear
 in ~.layout~ files.  This window ID is ignored by *herbie*.
 #+end_note
 
+* Focus
+
+When a window opens in an empty frame and is later closed, *herbstluftwm* leaves the focus on the once again empty frame.  *herbie* instead returns focus to the most recently focused window that remains on the current tag.  Moving focus to an empty frame, minimizing a window or moving it to another tag does not trigger this.
+
+To disable this behavior, add to ~herbie.cfg~:
+
+#+begin_example
+[focus]
+refocus_on_close = false
+#+end_example
+
 * Tasks
 
 Tasks are like layouts with added support for starting applications.  The term "task" refers to setting up a space for a user, and not herbie, to perform tasks.  Tasks are configured through the *herbie* config file
